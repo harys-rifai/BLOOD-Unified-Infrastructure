@@ -39,7 +39,7 @@ ops/           windows-service, backup_restore, security docs
 
 ## Run
 
-Run `./run.sh` from the repository root. The script launches the Blood backend (`blood run src/main.blood`) when the Blood CLI is available. The files in `web/` are a static UI fallback and are not served by `run.sh`; they require a separate static server for preview only.
+Run `./run-monitoring.sh` from the repository root. The script launches the Blood backend (`blood run src/main.blood`) when the Blood CLI is available. The files in `web/` are a static UI fallback and are not served by the launcher; they require a separate static server for preview only.
 
 ## Web UI preview
 

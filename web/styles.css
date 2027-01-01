@@ -161,7 +161,7 @@ svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width:
 .metric-picker { display: block; width: 100%; height: 27px; margin-top: 4px; }
 select { max-width: 100%; height: 30px; padding: 0 23px 0 8px; border: 1px solid #39393e; border-radius: 4px; outline: none; background: #151517; color: #e5e5e7; font-size: 8px; }
 .health-summary { display: grid; height: 139px; place-items: center; }
-.donut { display: grid; width: 105px; height: 105px; place-items: center; border-radius: 50%; background: conic-gradient(var(--green) 0 0%, #353539 0 100%); }
+.donut { position: relative; display: grid; width: 105px; height: 105px; place-items: center; border-radius: 50%; background: conic-gradient(var(--green) 0 0%, #353539 0 100%); }
 .donut::before { position: absolute; width: 78px; height: 78px; border-radius: 50%; background: var(--surface); content: ""; }
 .donut > div { z-index: 1; display: flex; align-items: center; flex-direction: column; gap: 2px; }
 .donut b { font-size: 22px; font-weight: 600; }
@@ -170,6 +170,10 @@ select { max-width: 100%; height: 30px; padding: 0 23px 0 8px; border: 1px solid
 .health-row { display: flex; align-items: center; justify-content: space-between; color: #dedee1; font-size: 8px; }
 .health-name { display: inline-flex; align-items: center; gap: 7px; }
 .health-name i { width: 6px; height: 6px; border-radius: 50%; }
+.health-name .green { background: var(--green); }
+.health-name .amber { background: var(--amber); }
+.health-name .red { background: var(--blood-bright); }
+.health-name .muted { background: #85858d; }
 .health-row small { margin-left: 5px; color: var(--muted); }
 .resource-panel { overflow: hidden; }
 .resource-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; }
