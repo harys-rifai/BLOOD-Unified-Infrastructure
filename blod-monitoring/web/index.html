@@ -1,161 +1,68 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101114">
-  <meta name="description" content="BLOOD infrastructure and database monitoring dashboard preview">
-  <title>BLOOD Monitor — Infrastructure observability</title>
+  <title>BLOOD Monitoring</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
-    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></symbol>
-    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8.5" ry="3"/><path d="M3.5 5v7c0 1.7 3.8 3 8.5 3s8.5-1.3 8.5-3V5M3.5 12v7c0 1.7 3.8 3 8.5 3s8.5-1.3 8.5-3v-7"/></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 1 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 1 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 1 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 1 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 1 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
-    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5M12 9v11"/></symbol>
-    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5M12 15V4"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></symbol>
-    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  </svg>
-
-  <main id="login-screen" class="login-screen">
-    <section class="login-art" aria-label="BLOOD monitoring">
-      <a class="brand brand-large" href="#" aria-label="BLOOD home">
-        <span class="brand-mark"><span></span><span></span><span></span></span>
-        <span>BLOOD<span class="brand-period">.</span></span>
-      </a>
-      <div class="art-copy">
-        <div class="eyebrow"><span class="live-dot"></span> INFRASTRUCTURE OBSERVABILITY</div>
-        <h1>Know your<br>systems <em>inside out.</em></h1>
-        <p>One clear view of every host, database, and signal that keeps your business running.</p>
-      </div>
-      <div class="art-footer"><span class="art-line"></span><span>BUILT FOR THE SYSTEMS THAT MATTER</span><span class="art-index">01 — 04</span></div>
-      <div class="art-glow"></div>
-    </section>
-    <section class="login-panel">
-      <div class="login-top"><span>MONITORING CONSOLE</span><span class="secure-label"><i></i> PREVIEW SIGN-IN</span></div>
-      <div class="login-content">
-        <div class="mobile-brand brand">
-          <span class="brand-mark"><span></span><span></span><span></span></span><span>BLOOD<span class="brand-period">.</span></span>
-        </div>
-        <div class="login-heading">
-          <span class="section-kicker">WELCOME BACK</span>
-          <h2>Sign in to your<br>workspace</h2>
-          <p>Continue to the console preview. Authentication is not configured yet.</p>
-        </div>
-        <form id="login-form" class="login-form">
-          <label for="login-email">Email address</label>
-          <input id="login-email" type="email" autocomplete="username" placeholder="you@company.com" required>
-          <div class="password-label"><label for="login-password">Password</label><a href="#" id="forgot-link">Forgot password?</a></div>
-          <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-          <p id="login-message" class="login-message" aria-live="polite"></p>
-          <button class="button button-primary login-submit" type="submit">Sign in <svg><use href="#i-chevron"/></svg></button>
-        </form>
-        <div class="demo-note"><span class="demo-icon">i</span><span><strong>Preview access only</strong> — credentials are not sent or verified. The dashboard will request live data from the monitoring API.</span></div>
-        <button id="demo-button" class="button button-quiet demo-button" type="button">Continue without signing in <svg><use href="#i-arrow-up"/></svg></button>
-      </div>
-      <div class="login-bottom"><span>© 2027 BLOOD MONITOR</span><span>PRIVACY&nbsp;&nbsp; · &nbsp;&nbsp;STATUS</span></div>
-    </section>
-  </main>
-
-  <div id="dashboard" class="dashboard hidden">
+  <div class="layout">
     <aside class="sidebar">
-      <a class="brand sidebar-brand" href="#" aria-label="BLOOD dashboard">
-        <span class="brand-mark"><span></span><span></span><span></span></span><span>BLOOD<span class="brand-period">.</span></span>
-      </a>
-      <div class="workspace-switcher"><span class="workspace-avatar">A</span><span class="workspace-copy"><strong>Acme workspace</strong><small>Enterprise plan</small></span><span class="switcher-dots">•••</span></div>
-      <div class="nav-label">WORKSPACE</div>
-      <nav class="main-nav" aria-label="Main navigation">
-        <button class="nav-item active" data-view="Overview"><svg><use href="#i-grid"/></svg><span>Overview</span></button>
-        <button class="nav-item" data-view="Hosts"><svg><use href="#i-server"/></svg><span>Hosts</span><span class="nav-count">12</span></button>
-        <button class="nav-item" data-view="Databases"><svg><use href="#i-database"/></svg><span>Databases</span><span class="nav-count">08</span></button>
-        <button class="nav-item" data-view="Alerts"><svg><use href="#i-bell"/></svg><span>Alerts</span><span class="alert-count">3</span></button>
+      <div class="brand">BLOOD</div>
+      <nav>
+        <a href="#overview">Overview</a>
+        <a href="#hosts">Hosts</a>
+        <a href="#databases">Databases</a>
+        <a href="#alerts">Alerts</a>
       </nav>
-      <div class="nav-label nav-label-bottom">PREFERENCES</div>
-      <nav class="main-nav" aria-label="Preferences">
-        <button class="nav-item" data-view="Settings"><svg><use href="#i-settings"/></svg><span>Settings</span></button>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="collector-state"><span class="live-dot"></span><span><strong>All systems operational</strong><small>Collector synced 8s ago</small></span></div>
-        <button class="user-profile" id="logout-button" type="button">
-          <span class="user-avatar">JD</span><span class="user-copy"><strong>Jordan Davis</strong><small>Administrator · Demo</small></span><svg><use href="#i-logout"/></svg>
-        </button>
-      </div>
     </aside>
-
-    <section class="main-area">
+    <main>
       <header class="topbar">
-        <div class="breadcrumbs"><span>Workspace</span><svg><use href="#i-chevron"/></svg><strong id="breadcrumb-current">Overview</strong></div>
-        <div class="topbar-actions">
-          <span class="demo-pill" id="api-status" aria-live="polite"><i></i> CONNECTING API</span>
-          <button class="icon-button notification-button" type="button" aria-label="Notifications"><svg><use href="#i-bell"/></svg><i></i></button>
-          <span class="topbar-divider"></span>
-          <span class="top-date"><svg><use href="#i-clock"/></svg><span id="current-time"></span></span>
-        </div>
+        <input id="search" type="search" placeholder="Search..." aria-label="Search">
+        <select id="timeRange">
+          <option value="15m">15m</option>
+          <option value="1h" selected>1h</option>
+          <option value="6h">6h</option>
+          <option value="24h">24h</option>
+          <option value="7d">7d</option>
+        </select>
+        <span id="lastUpdate">--</span>
       </header>
-
-      <div class="page-content">
-        <div class="page-heading">
-          <div><div class="section-kicker" id="page-kicker">MONITORING / LIVE OVERVIEW</div><h1 id="page-title">Good morning, Jordan <span class="wave">✳</span></h1><p id="page-description">Here's what's happening across your infrastructure today.</p></div>
-          <div class="page-heading-actions"><button class="button button-outline" id="range-button" type="button">Last 24 hours <svg><use href="#i-chevron"/></svg></button><button class="button button-primary add-button" id="add-target" type="button"><svg><use href="#i-plus"/></svg> Add monitor</button></div>
+      <section id="overview">
+        <h1>Overview</h1>
+        <div class="kpi-row">
+          <div class="kpi"><span class="label">Hosts</span><span class="value" id="kpiHosts">0</span></div>
+          <div class="kpi"><span class="label">Healthy DBs</span><span class="value" id="kpiDbs">0</span></div>
+          <div class="kpi"><span class="label">Active Alerts</span><span class="value" id="kpiAlerts">0</span></div>
+          <div class="kpi"><span class="label">Avg CPU %</span><span class="value" id="kpiCpu">0</span></div>
         </div>
-
-        <div id="api-feedback" class="api-feedback hidden" role="status" aria-live="polite"></div>
-        <section class="stat-grid" id="stat-grid" aria-label="Infrastructure summary"></section>
-
-        <div class="content-grid">
-          <section class="panel chart-panel">
-            <div class="panel-header">
-              <div><div class="panel-title">Infrastructure health</div><div class="panel-subtitle">Resource utilization across monitored hosts</div></div>
-              <div class="chart-legend"><span><i class="legend-cpu"></i> CPU usage</span><span><i class="legend-memory"></i> Memory</span></div>
-            </div>
-            <div class="chart-wrap" id="health-chart" aria-label="CPU and memory utilization chart"></div>
-            <div class="chart-footer"><span>UTILIZATION <strong id="metric-scope">WAITING FOR HOSTS</strong></span><span>LAST UPDATED <strong id="last-update">WAITING FOR API</strong></span></div>
-          </section>
-          <section class="panel distribution-panel">
-            <div class="panel-header">
-              <div><div class="panel-title">Resource health</div><div class="panel-subtitle">Current status breakdown</div></div>
-              <button class="more-button" type="button" aria-label="More resource health options">•••</button>
-            </div>
-            <div class="health-donut-wrap">
-              <div class="health-donut" id="health-donut"><div class="donut-center"><strong id="health-total">—</strong><span>RESOURCES</span></div></div>
-            </div>
-            <div class="health-legend" id="health-legend"></div>
-          </section>
+        <div class="card" id="healthChart">Chart placeholder</div>
+        <div class="card" id="alertsList">Loading alerts...</div>
+      </section>
+      <section id="hosts">
+        <h2>Hosts</h2>
+        <div class="card" id="hostsTable">Loading hosts...</div>
+      </section>
+      <section id="databases">
+        <h2>Databases</h2>
+        <div class="toolbar">
+          <button id="addDatabase">+ Add Database</button>
+          <select id="filterMode">
+            <option value="">All modes</option>
+            <option value="onprem">On-Premises</option>
+            <option value="cloud_managed">Cloud Managed</option>
+            <option value="saas">SaaS/DBaaS</option>
+            <option value="custom">Custom</option>
+          </select>
         </div>
-
-        <section class="panel resource-panel">
-          <div class="resource-header">
-            <div><div class="panel-title" id="resource-title">Monitored hosts</div><div class="panel-subtitle" id="resource-subtitle">Keep an eye on your fleet at a glance</div></div>
-            <div class="resource-tools">
-              <label class="search-box"><svg><use href="#i-search"/></svg><input id="resource-search" type="search" placeholder="Search hosts..." aria-label="Search resources"></label>
-              <select id="status-filter" aria-label="Filter by status"><option value="all">All statuses</option><option value="Healthy">Healthy</option><option value="Warning">Warning</option><option value="Critical">Critical</option><option value="Offline">Offline</option></select>
-              <button class="button button-outline view-all" id="view-all" type="button">View all <svg><use href="#i-chevron"/></svg></button>
-            </div>
-          </div>
-          <div class="table-scroll">
-            <table>
-              <thead id="resource-head"></thead>
-              <tbody id="resource-body"></tbody>
-            </table>
-          </div>
-          <div class="table-footer">
-            <span id="pagination-summary">Showing 1–5 of 12 hosts</span>
-            <div class="pagination"><button id="page-prev" type="button" aria-label="Previous page">‹</button><span id="page-buttons"></span><button id="page-next" type="button" aria-label="Next page">›</button></div>
-          </div>
-        </section>
-
-        <footer class="page-footer"><span>BLOOD MONITOR <i>•</i> V2.0.0</span><span><i class="live-dot"></i> API STATUS</span></footer>
-      </div>
-    </section>
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div class="card" id="databasesTable">Loading databases...</div>
+      </section>
+      <section id="alerts">
+        <h2>Alerts</h2>
+        <div class="card" id="alertsDetail">Loading alerts...</div>
+      </section>
+    </main>
   </div>
   <script src="app.js"></script>
 </body>
