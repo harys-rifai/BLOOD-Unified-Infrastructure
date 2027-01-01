@@ -37,6 +37,10 @@ tests/         ingest, api, adapters, ui tests
 ops/           windows-service, backup_restore, security docs
 ```
 
+## Run
+
+Run `./run.sh` from the repository root. The script launches the Blood backend (`blood run src/main.blood`) when the Blood CLI is available. The files in `web/` are a static UI fallback and are not served by `run.sh`; they require a separate static server for preview only.
+
 ## Web UI preview
 
 Serve `web/` over HTTP and open it in a browser (for example, `python -m http.server 8081 --directory web`). The UI calls `http://127.0.0.1:8080/api/v1`; configure the API's CORS policy if the UI and API use different origins. The sign-in screen is only a preview gate: it does not authenticate users or send credentials. Authentication must be implemented by the backend before production use.
