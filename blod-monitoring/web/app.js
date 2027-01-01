@@ -1,9 +1,11 @@
 (function () {
   "use strict";
 
-  const defaultApiBase = window.location.port === "8080"
-    ? `${window.location.origin}/api/v1`
-    : `${window.location.protocol}//${window.location.hostname || "127.0.0.1"}:8080/api/v1`;
+  const defaultApiBase = window.location.protocol === "file:"
+    ? "http://127.0.0.1:8080/api/v1"
+    : window.location.port === "8080"
+      ? `${window.location.origin}/api/v1`
+      : `${window.location.protocol}//${window.location.hostname || "127.0.0.1"}:8080/api/v1`;
   const apiBase = (document.body.dataset.apiBase || defaultApiBase).replace(/\/$/, "");
   const state = {
     view: "Overview",
@@ -16,11 +18,13 @@
     databases: [],
     alerts: [],
     metrics: [],
+    loaded: { hosts: false, databases: false, alerts: false },
     errors: {},
     lastUpdated: null
   };
   const $ = (selector) => document.querySelector(selector);
   let refreshTimer;
+  let metricTimer;
   let toastTimer;
 
   function escapeHtml(value) {
@@ -80,7 +84,8 @@
   function setApiStatus() {
     const failed = Object.keys(state.errors);
     const badge = $("#api-status");
-    if (!state.lastUpdated && failed.length) {
+    const loadedCount = Object.values(state.loaded).filter(Boolean).length;
+    if (loadedCount === 0 && failed.length) {
       badge.dataset.state = "error";
       badge.textContent = "API UNAVAILABLE";
     } else if (failed.length) {
@@ -107,7 +112,7 @@
     const requests = await Promise.allSettled([
       getJson("/hosts"),
       getJson("/database/resources"),
-      getJson("/alerts?state=open")
+      getJson("/alerts")
     ]);
     const keys = ["hosts", "databases", "alerts"];
     const setters = [
@@ -115,12 +120,14 @@
       (value) => { state.databases = expectArray(value, "Database resources"); },
       (value) => { state.alerts = expectArray(value, "Alerts"); }
     ];
-    state.errors = {};
+    const metricError = state.errors.metrics;
+    state.errors = metricError ? { metrics: metricError } : {};
     requests.forEach((result, index) => {
       const key = keys[index];
       if (result.status === "fulfilled") {
         try {
           setters[index](result.value);
+          state.loaded[key] = true;
         } catch (error) {
           state.errors[key] = error.message;
         }
@@ -145,6 +152,7 @@
 
   async function refreshMetrics() {
     const candidates = state.hosts.slice(0, 5).filter((host) => host && host.id != null);
+    $("#metric-scope").textContent = `UP TO ${candidates.length} HOSTS`;
     if (!candidates.length) {
       state.metrics = [];
       renderChart();
@@ -209,9 +217,9 @@
     const cpuValues = state.metrics.map((point) => point.cpu).filter((value) => value != null);
     const averageCpu = cpuValues.length ? (cpuValues.reduce((sum, value) => sum + value, 0) / cpuValues.length).toFixed(1) : "—";
     const cards = [
-      statCard("Monitored hosts", state.hosts.length, "", `${onlineHosts} online · ${state.hosts.length - onlineHosts} offline`, "i-server"),
-      statCard("Healthy databases", healthyDatabases, ` / ${state.databases.length}`, "Connected and reporting healthy", "i-database"),
-      statCard("Active alerts", openAlerts, "", "Open alerts from monitoring API", "i-bell"),
+      statCard("Monitored hosts", state.loaded.hosts ? state.hosts.length : "—", "", state.loaded.hosts ? `${onlineHosts} online · ${state.hosts.length - onlineHosts} offline` : "Host inventory unavailable", "i-server"),
+      statCard("Healthy databases", state.loaded.databases ? healthyDatabases : "—", state.loaded.databases ? ` / ${state.databases.length}` : "", state.loaded.databases ? "Connected and reporting healthy" : "Database inventory unavailable", "i-database"),
+      statCard("Active alerts", state.loaded.alerts ? openAlerts : "—", "", state.loaded.alerts ? "Open alerts from monitoring API" : "Alert feed unavailable", "i-bell"),
       statCard("Average CPU", averageCpu, averageCpu === "—" ? "" : "%", cpuValues.length ? `Average of ${cpuValues.length} host buckets` : "No host metric samples available", "i-pulse")
     ];
     $("#stat-grid").innerHTML = cards.join("");
@@ -266,7 +274,7 @@
     const chart = $("#health-chart");
     const points = state.metrics;
     if (points.length < 2 || (!points.some((point) => point.cpu != null) && !points.some((point) => point.memory != null))) {
-      const reason = state.errors.metrics ? "Host metrics could not be loaded from the API." : "No metric samples are available for this time range.";
+      const reason = state.errors.metrics || state.errors.hosts ? "Host metrics are unavailable from the API." : "No metric samples are available for this time range.";
       chart.innerHTML = `<div class="chart-empty">${reason}</div>`;
       return;
     }
@@ -296,6 +304,7 @@
       ${pathCpu ? `<path class="chart-line-cpu" d="${pathCpu}"/>` : ""}
       ${xLabels}
     </svg>`;
+    $("#metric-scope").textContent = `UP TO ${Math.min(state.hosts.length, 5)} HOSTS`;
   }
 
   function formatMode(mode) {
@@ -412,7 +421,7 @@
       Overview: ["MONITORING / LIVE OVERVIEW", "Good morning", "A live view of hosts, databases, and alerts from your monitoring API."],
       Hosts: ["MONITORING / HOSTS", "Host fleet", "Monitor the inventory and last-seen status reported by your agents."],
       Databases: ["MONITORING / DATABASES", "Database resources", "Review database engines, deployment modes, providers, and status."],
-      Alerts: ["MONITORING / ALERTS", "Active alerts", "Review open alert events reported by your monitoring API."],
+      Alerts: ["MONITORING / ALERTS", "Alert history", "Review alert events reported by your monitoring API."],
       Settings: ["WORKSPACE / PREFERENCES", "Workspace settings", "Settings are not available from the current API."]
     }[state.view];
     $("#breadcrumb-current").textContent = state.view;
@@ -445,7 +454,9 @@
     await refreshResources();
     await refreshMetrics();
     window.clearInterval(refreshTimer);
+    window.clearInterval(metricTimer);
     refreshTimer = window.setInterval(refreshResources, 15000);
+    metricTimer = window.setInterval(refreshMetrics, 60000);
   }
 
   $("#login-form").addEventListener("submit", (event) => {
@@ -456,6 +467,7 @@
   $("#demo-button").addEventListener("click", openDashboard);
   $("#logout-button").addEventListener("click", () => {
     window.clearInterval(refreshTimer);
+    window.clearInterval(metricTimer);
     $("#dashboard").classList.add("hidden");
     $("#login-screen").classList.remove("hidden");
     $("#login-password").value = "";

@@ -117,7 +117,7 @@
               <div class="chart-legend"><span><i class="legend-cpu"></i> CPU usage</span><span><i class="legend-memory"></i> Memory</span></div>
             </div>
             <div class="chart-wrap" id="health-chart" aria-label="CPU and memory utilization chart"></div>
-            <div class="chart-footer"><span>UTILIZATION <strong>AVG. ACROSS HOSTS</strong></span><span>LAST UPDATED <strong>8 SECONDS AGO</strong></span></div>
+            <div class="chart-footer"><span>UTILIZATION <strong id="metric-scope">WAITING FOR HOSTS</strong></span><span>LAST UPDATED <strong id="last-update">WAITING FOR API</strong></span></div>
           </section>
           <section class="panel distribution-panel">
             <div class="panel-header">
@@ -152,7 +152,7 @@
           </div>
         </section>
 
-        <footer class="page-footer"><span>BLOOD MONITOR <i>•</i> V2.0.0-DEMO</span><span><i class="live-dot"></i> COLLECTOR HEALTHY</span></footer>
+        <footer class="page-footer"><span>BLOOD MONITOR <i>•</i> V2.0.0</span><span><i class="live-dot"></i> API STATUS</span></footer>
       </div>
     </section>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
