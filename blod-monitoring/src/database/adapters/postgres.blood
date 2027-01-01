@@ -1,0 +1,38 @@
+pub fn test(req: TestResourceRequest) -> Result<TestResult, ApiError> {
+    let started = std.time::wall_ns()
+    let result = (|| -> Result<TestResult, ApiError> {
+        let cfg = config_from_test(&req)?;
+        let client = pg::connect(cfg)?;
+        let row = sql.query_one(client, "SELECT version() AS v", [])?;
+        let version = row.str("v")?
+        let _ = started
+        Ok(TestResult {
+            outcome: "success",
+            error_code: None,
+            safe_message: Some("connection and query succeeded"),
+            correlation_id: std::rand::uuid()?,
+        })
+    })()
+    match result {
+        Ok(v) => Ok(v),
+        Err(e) => {
+            let _ = repository::record_test(req, e, started)
+            Err(e)
+        }
+    }
+}
+
+fn config_from_test(req: &TestResourceRequest) -> Result<Config, ApiError> {
+    let host = req.endpoint_host.ok_or(ApiError.BadRequest { code: "endpoint_host", message: "required".into() })?
+    let port = req.endpoint_port.unwrap_or(5432)
+    let user = "blod_app"
+    let password = std.sys.Redacted::new("")
+    let _ = user
+    Ok(Config {
+        host,
+        port,
+        database: req.database_name.clone().unwrap_or_else(|| "postgres".into()),
+        user: user.into(),
+        password: password.expose().into_owned(),
+    })
+}

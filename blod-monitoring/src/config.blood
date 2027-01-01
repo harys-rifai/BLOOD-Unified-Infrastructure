@@ -1,0 +1,34 @@
+pub struct Config {
+    db_host: str,
+    db_port: u64,
+    db_name: str,
+    db_user: str,
+    db_password: str,
+    http_bind: str,
+    http_port: u64,
+    collector_interval_ms: u64,
+    stale_after_ms: u64,
+    raw_retention_days: u64,
+    rollup_retention_days: u64,
+}
+
+fn u64_env(key: str, default: u64) -> u64 {
+    let raw = std.sys.Env.var(key) ?? ""
+    raw.parse_u64() ?? default
+}
+
+pub fn load() -> Config {
+    Config {
+        db_host: std.sys.Env.var("BLOOD_DB_HOST") ?? "127.0.0.1",
+        db_port: u64_env("BLOOD_DB_PORT", 5006),
+        db_name: std.sys.Env.var("BLOOD_DB_NAME") ?? "bloddb",
+        db_user: std.sys.Env.var("BLOOD_DB_USER") ?? "blod_app",
+        db_password: std.sys.Env.var("BLOOD_DB_PASSWORD") ?? "",
+        http_bind: std.sys.Env.var("BLOOD_HTTP_BIND") ?? "127.0.0.1",
+        http_port: u64_env("BLOOD_HTTP_PORT", 8080),
+        collector_interval_ms: u64_env("BLOOD_COLLECTOR_INTERVAL_MS", 10_000),
+        stale_after_ms: u64_env("BLOOD_HOST_STALE_AFTER_MS", 30_000),
+        raw_retention_days: u64_env("BLOOD_RAW_RETENTION_DAYS", 30),
+        rollup_retention_days: u64_env("BLOOD_ROLLUP_RETENTION_DAYS", 180),
+    }
+}

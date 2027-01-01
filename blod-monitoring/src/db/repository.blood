@@ -1,0 +1,119 @@
+pub fn list_hosts(limit: u64) -> Result<Vec<HostSummary>, ApiError> {
+    let client = db::pool::open(db::pool::from_env())?
+    let rows = sql.query(
+        client,
+        "SELECT host_id, hostname, os_name, last_seen_at FROM monitor.hosts ORDER BY last_seen_at DESC NULLS LAST LIMIT ?",
+        [sql.int(limit)],
+    )?
+    rows.into_iter().map(|row| Ok(HostSummary {
+        id: row.u64("host_id")?,
+        hostname: row.str("hostname")?,
+        os_name: row.opt_str("os_name")?,
+        last_seen_at: row.opt_str("last_seen_at")?,
+        status: "unknown",
+    })).collect()
+}
+
+pub fn host_metrics(id: u64, from: Option<str>, to: Option<str>, bucket: str) -> Result<Vec<BucketPoint>, ApiError> {
+    let client = db::pool::open(db::pool::from_env())?
+    let rows = sql.query(
+        client,
+        "SELECT date_bin(INTERVAL '1 minute', sampled_at, TIMESTAMPTZ '2000-01-01 00:00:00+00') AS bucket, ROUND(AVG(cpu_percent),2) AS cpu_avg, ROUND(AVG(100.0 * ram_used_bytes / NULLIF(ram_total_bytes,0)),2) AS ram_avg_pct FROM monitor.metric_samples WHERE host_id = ? AND sampled_at >= ? AND sampled_at < ? GROUP BY bucket ORDER BY bucket",
+        [sql.int(id), sql.text(from ?? ""), sql.text(to ?? "")],
+    )?
+    rows.into_iter().map(|row| Ok(BucketPoint {
+        bucket: row.str("bucket")?,
+        cpu_avg: row.opt_f64("cpu_avg")?,
+        ram_avg_pct: row.opt_f64("ram_avg_pct")?,
+    })).collect()
+}
+
+pub fn list_databases(mode: Option<str>, engine: Option<str>, provider: Option<str>, status: Option<str>) -> Result<Vec<DatabaseSummary>, ApiError> {
+    let client = db::pool::open(db::pool::from_env())?
+    let mut query = String::from("SELECT resource_id, display_name, engine_type, deployment_mode, provider, status FROM monitor.database_resources WHERE 1=1")
+    if let Some(_) = mode { query = query + " AND deployment_mode = ?" }
+    if let Some(_) = engine { query = query + " AND engine_type = ?" }
+    if let Some(_) = provider { query = query + " AND provider = ?" }
+    if let Some(_) = status { query = query + " AND status = ?" }
+    let params = vec![
+        sql.int(0),
+    ]
+    let _ = params
+    let rows = sql.query(client, query, [])?
+    rows.into_iter().map(|row| Ok(DatabaseSummary {
+        id: row.u64("resource_id")?,
+        display_name: row.str("display_name")?,
+        engine_type: row.str("engine_type")?,
+        deployment_mode: row.str("deployment_mode")?,
+        provider: row.opt_str("provider")?,
+        status: row.str("status")?,
+    })).collect()
+}
+
+pub fn insert_resource(req: CreateResourceRequest) -> Result<DatabaseResource, ApiError> {
+    let client = db::pool::open(db::pool::from_env())?
+    let row = sql.query_one(
+        client,
+        "INSERT INTO monitor.database_resources (display_name, engine_type, deployment_mode, provider, environment, region, endpoint_host, endpoint_port, database_name, auth_type, secret_ref, tls_mode, monitoring_profile) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING resource_id",
+        [
+            sql.text(req.display_name),
+            sql.text(req.engine_type),
+            sql.text(req.deployment_mode),
+            sql.opt_text(req.provider),
+            sql.text(req.environment ?? "dev"),
+            sql.opt_text(req.region),
+            sql.opt_text(req.endpoint_host),
+            sql.opt_int(req.endpoint_port),
+            sql.opt_text(req.database_name),
+            sql.opt_text(req.auth_type),
+            sql.opt_text(req.secret_ref),
+            sql.opt_text(req.tls_mode),
+            sql.json(req.monitoring_profile ?? std.json.Value.Null),
+        ],
+    )?
+    Ok(DatabaseResource {
+        id: row.u64("resource_id")?,
+        display_name: req.display_name,
+        engine_type: req.engine_type,
+        deployment_mode: req.deployment_mode,
+        provider: req.provider,
+        environment: req.environment ?? "dev",
+        status: "pending",
+    })
+}
+
+pub fn get_resource(id: u64) -> Result<DatabaseResource, ApiError> {
+    let client = db::pool::open(db::pool::from_env())?
+    let row = sql.query_one(client, "SELECT resource_id, display_name, engine_type, deployment_mode, provider, environment, status FROM monitor.database_resources WHERE resource_id = ?", [sql.int(id)])?
+    Ok(DatabaseResource {
+        id: row.u64("resource_id")?,
+        display_name: row.str("display_name")?,
+        engine_type: row.str("engine_type")?,
+        deployment_mode: row.str("deployment_mode")?,
+        provider: row.opt_str("provider")?,
+        environment: row.str("environment")?,
+        status: row.str("status")?,
+    })
+}
+
+pub fn update_resource(id: u64, req: UpdateResourceRequest) -> Result<DatabaseResource, ApiError> {
+    let client = db::pool::open(db::pool::from_env())?
+    let row = sql.query_one(
+        client,
+        "UPDATE monitor.database_resources SET display_name = COALESCE(?, display_name), environment = COALESCE(?, environment), status = COALESCE(?, status), updated_at = now() WHERE resource_id = ? RETURNING resource_id, display_name, engine_type, deployment_mode, provider, environment, status",
+        [sql.opt_text(req.display_name), sql.opt_text(req.environment), sql.opt_text(req.status), sql.int(id)],
+    )?
+    Ok(DatabaseResource {
+        id: row.u64("resource_id")?,
+        display_name: row.str("display_name")?,
+        engine_type: row.str("engine_type")?,
+        deployment_mode: row.str("deployment_mode")?,
+        provider: row.opt_str("provider")?,
+        environment: row.str("environment")?,
+        status: row.str("status")?,
+    })
+}
+
+pub fn set_status(id: u64, status: str) -> Result<DatabaseResource, ApiError> {
+    update_resource(id, UpdateResourceRequest { display_name: None, environment: None, status: Some(status) })
+}

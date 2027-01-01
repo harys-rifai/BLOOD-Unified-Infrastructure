@@ -1,0 +1,28 @@
+pub struct CollectorConfig {
+    interval_ms: u64,
+    stale_after_ms: u64,
+}
+
+pub fn run_forever(cfg: CollectorConfig) {
+    let ticker = std.tasks::interval(cfg.interval_ms)
+    loop {
+        let result = std.tasks::spawn(|| collect_once())
+        defer { result.join() }
+        std.tasks::sleep(std.time.millis(cfg.interval_ms))
+    }
+}
+
+pub fn collect_once() -> Result<u64, ApiError> {
+    let client = db::pool::open(db::pool::from_env())?
+    let hosts = repository::list_hosts(1000)?
+    let mut samples = 0u64
+    for host in hosts {
+        let metrics = collectors::windows_metrics::collect(host.hostname)?
+        if metrics.sampled_at.len() > 0 {
+            repository::upsert_sample(client, host.id, &metrics)?
+            samples += 1
+        }
+    }
+    alerts::evaluate(client)
+    Ok(samples)
+}

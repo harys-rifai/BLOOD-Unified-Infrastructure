@@ -1,0 +1,26 @@
+pub fn create_resource(req: CreateResourceRequest) -> Result<DatabaseResource, ApiError> {
+    validation::validate_create(req)?
+    repository::insert_resource(req)
+}
+
+pub fn update_resource(id: u64, req: UpdateResourceRequest) -> Result<DatabaseResource, ApiError> {
+    repository::update_resource(id, req)
+}
+
+pub fn test_unsaved(req: TestResourceRequest) -> Result<TestResult, ApiError> {
+    validation::validate_test(req)?
+    adapters::postgres::test(req)
+}
+
+pub fn test_saved(id: u64) -> Result<TestResult, ApiError> {
+    let resource = repository::get_resource(id)?
+    adapters::postgres::test(resource)
+}
+
+pub fn pause(id: u64) -> Result<DatabaseResource, ApiError> {
+    repository::set_status(id, "paused")
+}
+
+pub fn resume(id: u64) -> Result<DatabaseResource, ApiError> {
+    repository::set_status(id, "healthy")
+}

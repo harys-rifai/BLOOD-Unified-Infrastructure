@@ -1,0 +1,170 @@
+@derive(http.Api)
+service Api {
+    @http.get(path: "/health/live")
+    fn live() -> HealthResponse
+
+    @http.get(path: "/health/ready")
+    fn ready() -> HealthResponse
+
+    @http.get(path: "/hosts")
+    fn hosts(page: Option<u64>) -> Vec<HostSummary>
+
+    @http.get(path: "/hosts/{id}/metrics")
+    fn host_metrics(id: u64, from: Option<str>, to: Option<str>, bucket: Option<str>) -> Vec<BucketPoint>
+
+    @http.get(path: "/database/engines")
+    fn engines() -> Vec<EngineSummary>
+
+    @http.get(path: "/database/resources")
+    fn resources(mode: Option<str>, engine: Option<str>, provider: Option<str>, status: Option<str>) -> Vec<DatabaseSummary>
+
+    @http.post(path: "/database/resources")
+    fn create_resource(req: CreateResourceRequest) -> DatabaseResource
+
+    @http.get(path: "/database/resources/{id}")
+    fn resource_detail(id: u64) -> DatabaseResource
+
+    @http.patch(path: "/database/resources/{id}")
+    fn update_resource(id: u64, req: UpdateResourceRequest) -> DatabaseResource
+
+    @http.post(path: "/database/resources/test")
+    fn test_resource(req: TestResourceRequest) -> TestResult
+
+    @http.post(path: "/database/resources/{id}/test")
+    fn test_saved(id: u64) -> TestResult
+
+    @http.post(path: "/database/resources/{id}/pause")
+    fn pause(id: u64) -> DatabaseResource
+
+    @http.post(path: "/database/resources/{id}/resume")
+    fn resume(id: u64) -> DatabaseResource
+
+    @http.get(path: "/database/resources/{id}/metrics")
+    fn resource_metrics(id: u64, from: Option<str>, to: Option<str>) -> Vec<MetricPoint>
+
+    @http.get(path: "/database/resources/{id}/capabilities")
+    fn capabilities(id: u64) -> Vec<Capability>
+
+    @http.get(path: "/alerts")
+    fn alerts(state: Option<str>) -> Vec<AlertEvent>
+
+    @http.get(path: "/audit")
+    fn audit() -> Vec<AuditEvent>
+}
+
+pub struct HealthResponse {
+    status: str,
+    version: str,
+}
+
+pub struct HostSummary {
+    id: u64,
+    hostname: str,
+    os_name: Option<str>,
+    last_seen_at: Option<str>,
+    status: str,
+}
+
+pub struct BucketPoint {
+    bucket: str,
+    cpu_avg: Option<f64>,
+    ram_avg_pct: Option<f64>,
+}
+
+pub struct EngineSummary {
+    engine_type: str,
+    deployment_modes: Vec<str>,
+    supported: bool,
+}
+
+pub struct DatabaseSummary {
+    id: u64,
+    display_name: str,
+    engine_type: str,
+    deployment_mode: str,
+    provider: Option<str>,
+    status: str,
+}
+
+pub struct DatabaseResource {
+    id: u64,
+    display_name: str,
+    engine_type: str,
+    deployment_mode: str,
+    provider: Option<str>,
+    environment: str,
+    status: str,
+}
+
+pub struct CreateResourceRequest {
+    display_name: str,
+    deployment_mode: str,
+    engine_type: str,
+    provider: Option<str>,
+    environment: Option<str>,
+    region: Option<str>,
+    endpoint_host: Option<str>,
+    endpoint_port: Option<u16>,
+    database_name: Option<str>,
+    auth_type: Option<str>,
+    secret_ref: Option<str>,
+    tls_mode: Option<str>,
+    monitoring_profile: Option<std.JsonValue>,
+}
+
+pub struct UpdateResourceRequest {
+    display_name: Option<str>,
+    environment: Option<str>,
+    status: Option<str>,
+}
+
+pub struct TestResourceRequest {
+    deployment_mode: str,
+    engine_type: str,
+    provider: Option<str>,
+    endpoint_host: Option<str>,
+    endpoint_port: Option<u16>,
+    database_name: Option<str>,
+    auth_type: Option<str>,
+    secret_ref: Option<str>,
+    tls_mode: Option<str>,
+    monitoring_profile: Option<std.JsonValue>,
+}
+
+pub struct TestResult {
+    outcome: str,
+    error_code: Option<str>,
+    safe_message: Option<str>,
+    correlation_id: str,
+}
+
+pub struct MetricPoint {
+    metric_key: str,
+    sampled_at: str,
+    metric_value: f64,
+    unit: str,
+}
+
+pub struct Capability {
+    capability_key: str,
+    capability_status: str,
+}
+
+pub struct AlertEvent {
+    event_id: u64,
+    rule_name: Option<str>,
+    resource_kind: str,
+    resource_id: u64,
+    opened_at: str,
+    closed_at: Option<str>,
+}
+
+pub struct AuditEvent {
+    audit_id: u64,
+    occurred_at: str,
+    actor_id: str,
+    action: str,
+    resource_type: str,
+}
+
+pub struct VecOf<T> {}

@@ -1,0 +1,58 @@
+pub enum ApiError {
+    BadRequest { code: str, message: str },
+    NotFound { code: str },
+    Forbidden { code: str },
+    TestFailed { code: str, message: str },
+}
+
+pub fn validate_create(req: CreateResourceRequest) -> Result<(), ApiError> {
+    if req.display_name.len() == 0 || req.display_name.len() > 128 {
+        return fail ApiError.BadRequest { code: "display_name", message: "display_name must be 1-128 chars" }
+    }
+    if !matches_deployment(req.deployment_mode) {
+        return fail ApiError.BadRequest { code: "deployment_mode", message: "unsupported deployment mode" }
+    }
+    if req.secret_ref.is_some() && req.secret_ref.unsafe_get().len() == 0 {
+        return fail ApiError.BadRequest { code: "secret_ref", message: "secret_ref must not be empty" }
+    }
+    validate_endpoint(req.endpoint_host, req.endpoint_port, req.deployment_mode)
+    Ok(())
+}
+
+pub fn validate_test(req: TestResourceRequest) -> Result<(), ApiError> {
+    validate_create_from_test(req.deployment_mode, req.engine_type, req.endpoint_host, req.endpoint_port, req.secret_ref)
+    Ok(())
+}
+
+fn matches_deployment(mode: str) -> bool {
+    mode == "onprem" || mode == "cloud_managed" || mode == "saas" || mode == "custom"
+}
+
+fn validate_endpoint(host: Option<str>, port: Option<u16>, mode: str) -> Result<(), ApiError> {
+    if mode == "saas" {
+        return Ok(())
+    }
+    let h = host ?? ""
+    if h.len() == 0 {
+        return fail ApiError.BadRequest { code: "endpoint_host", message: "endpoint_host is required" }
+    }
+    if h.starts_with("http://") || h.starts_with("https://") || h.starts_with("file://") {
+        return fail ApiError.BadRequest { code: "endpoint_host", message: "endpoint_host must be a host, not a URL" }
+    }
+    let _ = port
+    Ok(())
+}
+
+fn validate_create_from_test(mode: str, engine: str, host: Option<str>, port: Option<u16>, secret_ref: Option<str>) -> Result<(), ApiError> {
+    if engine.len() == 0 {
+        return fail ApiError.BadRequest { code: "engine_type", message: "engine_type is required" }
+    }
+    if mode.len() == 0 {
+        return fail ApiError.BadRequest { code: "deployment_mode", message: "deployment_mode is required" }
+    }
+    if secret_ref.is_none() {
+        return fail ApiError.BadRequest { code: "secret_ref", message: "secret_ref is required" }
+    }
+    validate_endpoint(host, port, mode)
+    Ok(())
+}

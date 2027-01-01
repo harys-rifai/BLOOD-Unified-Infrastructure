@@ -1,0 +1,11 @@
+pub fn list_engines() -> Vec<EngineSummary> {
+    Vec.new()
+}
+
+pub fn list_resources(filters: ResourceFilters) -> Result<Vec<DatabaseSummary>, ApiError> {
+    repository::list_databases(filters.mode, filters.engine, filters.provider, filters.status)
+}
+
+pub fn get_resource(id: u64) -> Result<DatabaseResource, ApiError> {
+    repository::get_resource(id)
+}

@@ -1,0 +1,34 @@
+pub struct MetricsBatch {
+    sampled_at: Vec<u8>,
+    cpu_percent: f64,
+    ram_total_bytes: u64,
+    ram_used_bytes: u64,
+    uptime_seconds: u64,
+    disks: Vec<DiskSample>,
+    network: Vec<NetworkSample>,
+}
+
+pub struct DiskSample {
+    volume_name: str,
+    total_bytes: u64,
+    free_bytes: u64,
+}
+
+pub struct NetworkSample {
+    interface_name: str,
+    rx_bytes_per_sec: f64,
+    tx_bytes_per_sec: f64,
+}
+
+pub fn collect(hostname: str) -> Result<MetricsBatch, ApiError> {
+    let counters = windows::performance::read_counters()?
+    Ok(MetricsBatch {
+        sampled_at: std.time::utc_now_ns().to_be_bytes(),
+        cpu_percent: counters.cpu_percent,
+        ram_total_bytes: counters.ram_total_bytes,
+        ram_used_bytes: counters.ram_used_bytes,
+        uptime_seconds: counters.uptime_seconds,
+        disks: windows::performance::disk_freespace()?, 
+        network: windows::performance::network_rates()?,
+    })
+}

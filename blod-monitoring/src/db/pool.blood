@@ -1,0 +1,27 @@
+@derive(std.Json)
+pub struct Config {
+    host: str,
+    port: u64,
+    database: str,
+    user: str,
+    password: str,
+}
+
+pub fn from_env() -> Config {
+    let c = config::load()
+    Config {
+        host: c.db_host,
+        port: c.db_port,
+        database: c.db_name,
+        user: c.db_user,
+        password: c.db_password,
+    }
+}
+
+pub fn open(cfg: Config) -> Result<pg.Client, ApiError> {
+    pg.connect(cfg.host, cfg.port, cfg.database, cfg.user, cfg.password)
+}
+
+pub fn query(client: &pg.Client, sql: str, params: Vec<sql.Value>) -> Result<Vec<sql.Row>, ApiError> {
+    sql.query(client, sql, params)
+}
